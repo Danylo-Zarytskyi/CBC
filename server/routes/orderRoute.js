@@ -56,7 +56,12 @@ router.post("/", upload.array("files", 10), async (req, res) => {
       status: "pending",
     });
     notifyNewOrder(order).catch((err) =>
-      console.error("Telegram error:", err.message),
+      console.error(
+        "Telegram error:",
+        err.message,
+        err.error?.code,
+        err.error?.cause,
+      ),
     );
     res.status(201).json(order);
   } catch (err) {

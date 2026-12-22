@@ -1,4 +1,3 @@
-// Запустити один раз: node getChatId.js, потім написати боту /id
 import "dotenv/config";
 import { Bot } from "grammy";
 
