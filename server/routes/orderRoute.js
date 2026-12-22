@@ -2,6 +2,7 @@ import express from "express";
 import Order from "../model/orderSchema.js";
 import { upload } from "../middlewares/uploadMiddleware.js";
 import mongoose from "mongoose";
+import { notifyNewOrder } from "../bot/telegramNotify.js";
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.post("/", upload.array("files", 10), async (req, res) => {
     const fileData =
       req.files?.map((file) => ({
         filename: file.filename,
-        originalName: file.originalname,
+        originalName: Buffer.from(file.originalname, "latin1").toString("utf8"),
         path: file.path,
         size: file.size,
         mimetype: file.mimetype,
@@ -54,7 +55,9 @@ router.post("/", upload.array("files", 10), async (req, res) => {
       files: fileData, // Зберігаємо детальну інформацію
       status: "pending",
     });
-
+    notifyNewOrder(order).catch((err) =>
+      console.error("Telegram error:", err.message),
+    );
     res.status(201).json(order);
   } catch (err) {
     console.error("Error creating order:", err);
