@@ -25,9 +25,7 @@ export async function notifyNewOrder(order) {
     comment.length > 800 ? `${comment.slice(0, 800)}…` : comment;
 
   const files = order.files?.length
-    ? order.files
-        .map((file) => `• ${escapeHtml(file.originalName)}`)
-        .join("\n")
+    ? order.files.map((file) => `• ${escapeHtml(file.originalName)}`).join("\n")
     : "немає";
 
   const text = [
@@ -47,8 +45,30 @@ export async function notifyNewOrder(order) {
   const url = new URL(ADMIN_URL);
   url.searchParams.set("order", String(order._id));
 
-  await bot.api.sendMessage(TELEGRAM_CHAT_ID, text, {
-    parse_mode: "HTML",
-    reply_markup: new InlineKeyboard().url("🔎 Детальніше на сайті", url.href),
+  const keyboard = new InlineKeyboard().url("🔎 Детальніше на сайті", url.href);
+
+  const chatIds = TELEGRAM_CHAT_ID.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+  // allSettled: якщо одному не дійде, інший усе одно отримає
+  const results = await Promise.allSettled(
+    chatIds.map((chatId) =>
+      bot.api.sendMessage(chatId, text, {
+        parse_mode: "HTML",
+        reply_markup: keyboard,
+      }),
+    ),
+  );
+
+  results.forEach((result, i) => {
+    if (result.status === "rejected") {
+      const { message, error } = result.reason;
+      console.error(
+        `Telegram error (${chatIds[i]}):`,
+        message,
+        error?.code ?? "",
+      );
+    }
   });
 }
