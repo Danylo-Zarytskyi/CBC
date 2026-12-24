@@ -100,8 +100,8 @@ const ContactForm = () => {
       newErrors.phone = "Некоректний номер телефону";
     }
 
-    if (!form.comment || form.comment.trim().length < 20) {
-      newErrors.comment = "Опис має бути мінімум 20 символів";
+    if (!form.comment || form.comment.trim().length < 5) {
+      newErrors.comment = "Опис має бути мінімум 5 символів";
     }
 
     // ВАЛІДАЦІЮ НА ОБОВ'ЯЗКОВИЙ ФАЙЛ ПРИБРАНО
